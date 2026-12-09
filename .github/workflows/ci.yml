@@ -1,0 +1,25 @@
+name: C++20 Build & Sanitizer Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake (with ASan + UBSan)
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Debug -DNETGUARD_ENABLE_ASAN=ON
+
+      - name: Build
+        run: cmake --build build -j
+
+      - name: Run Unit Tests
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Run Synthetic Simulation Smoke Test
+        run: ./build/netguard --json test_alerts.jsonl
